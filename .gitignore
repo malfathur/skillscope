@@ -1,0 +1,30 @@
+*.md
+!README.md
+!CHANGELOG.md
+!.github/**/*.md
+
+.claude/
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# Data — raw and interim are local only
+data/raw/
+data/interim/
+
+# Outputs are regeneratable
+outputs/
+reports/
+
+# Notebooks (exploration only)
+notebooks/
+*.ipynb
