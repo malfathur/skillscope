@@ -1,0 +1,89 @@
+{% if selected_count == 0 %}
+<div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center text-amber-700">
+  Select at least one skill above, then hit <span class="font-semibold">Analyze My Gap</span>.
+</div>
+{% else %}
+<div class="grid gap-6 lg:grid-cols-2">
+  {% for card in cards %}
+  {% set gap = card.gap %}
+  <article class="rounded-2xl border {{ card.card }} p-6">
+
+    <!-- Match score -->
+    <div class="flex items-end justify-between">
+      <h3 class="text-lg font-bold {{ card.text }}">{{ card.label }}</h3>
+      <div class="text-right">
+        <div class="text-4xl font-extrabold {{ card.text }}">{{ "%.0f"|format(gap.match_pct) }}%</div>
+        <div class="text-xs font-medium text-slate-500">demand match</div>
+      </div>
+    </div>
+    <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/70">
+      <div class="h-full rounded-full {{ card.bar }}" style="width: {{ gap.match_pct }}%"></div>
+    </div>
+
+    <!-- Strengths -->
+    <div class="mt-6">
+      <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Your strengths</h4>
+      {% if gap.strengths %}
+      <div class="mt-2 flex flex-wrap gap-2">
+        {% for s in gap.strengths %}
+        <span class="inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
+          {{ s.skill }}
+          <span class="text-green-600">{{ "%.0f"|format(s.pct) }}%</span>
+        </span>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="mt-2 text-sm text-slate-500">None of your selected skills rank in this role's demand yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Critical gaps -->
+    <div class="mt-6">
+      <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Critical gaps</h4>
+      {% if gap.critical_gaps %}
+      <ul class="mt-2 space-y-2">
+        {% for g in gap.critical_gaps %}
+        <li class="flex items-center justify-between rounded-lg bg-white/70 px-3 py-2">
+          <span class="flex items-center gap-2">
+            <span class="font-medium text-slate-800">{{ g.skill }}</span>
+            <span class="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-500">{{ g.category }}</span>
+          </span>
+          <span class="text-sm font-semibold text-slate-500">{{ "%.0f"|format(g.pct) }}%</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-2 text-sm text-slate-500">No major gaps — you cover this role's top skills.</p>
+      {% endif %}
+    </div>
+
+    <!-- Quick wins -->
+    {% if gap.quick_wins %}
+    <div class="mt-6">
+      <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        Quick wins
+        <span class="font-normal normal-case tracking-normal text-slate-400">— in categories you already know</span>
+      </h4>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {% for q in gap.quick_wins %}
+        <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-800">
+          {{ q.skill }}
+          <span class="text-amber-600">{{ "%.0f"|format(q.pct) }}%</span>
+        </span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- CTA -->
+    {% if gap.critical_gaps %}
+    <a href="/skills?category={{ gap.critical_gaps[0].category | urlencode }}"
+       class="mt-6 inline-flex items-center gap-1 text-sm font-semibold {{ card.text }} hover:underline">
+      Explore {{ gap.critical_gaps[0].category }} demand →
+    </a>
+    {% endif %}
+
+  </article>
+  {% endfor %}
+</div>
+{% endif %}

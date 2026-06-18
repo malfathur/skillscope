@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Skills Demand · SkillScope{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-6xl px-4 py-8">
+
+  <header class="mb-6">
+    <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Skills Demand</h1>
+    <p class="mt-1 text-slate-500">
+      What AI Engineer and Data Analyst roles in Malaysia actually ask for, ranked by
+      share of listings.
+    </p>
+  </header>
+
+  <!-- Role tabs -->
+  <div class="mb-6 inline-flex rounded-xl border border-slate-200 bg-white p-1 text-sm font-medium shadow-sm">
+    {% for r in roles %}
+      <button type="button" data-role="{{ r.key }}"
+              class="skill-tab rounded-lg px-4 py-2 transition
+                     {% if r.key == active_role %}bg-blue-600 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        {{ r.label }}
+      </button>
+    {% endfor %}
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-[16rem_1fr]">
+
+    <!-- Sidebar filters -->
+    <aside class="lg:sticky lg:top-20 lg:self-start">
+      <form id="filters"
+            hx-get="/api/skills"
+            hx-target="#chart-container"
+            hx-swap="innerHTML"
+            hx-trigger="change delay:120ms"
+            class="space-y-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+
+        <input type="hidden" id="role-input" name="role" value="{{ active_role }}" />
+
+        <div>
+          <label for="limit" class="mb-1 block text-sm font-semibold text-slate-700">
+            Show top <span id="limit-label" class="text-blue-600">{{ active_limit }}</span>
+          </label>
+          <input type="range" id="limit" name="limit" min="10" max="40" step="10"
+                 value="{{ active_limit }}"
+                 oninput="document.getElementById('limit-label').textContent = this.value"
+                 class="w-full accent-blue-600" />
+          <div class="flex justify-between text-xs text-slate-400">
+            <span>10</span><span>20</span><span>30</span><span>40</span>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend class="mb-2 text-sm font-semibold text-slate-700">Categories</legend>
+          <div class="max-h-72 space-y-1.5 overflow-y-auto pr-1 text-sm">
+            {% for cat in categories %}
+              <label class="flex items-center gap-2 text-slate-600">
+                <input type="checkbox" name="category" value="{{ cat }}"
+                       {% if cat in selected_cats %}checked{% endif %}
+                       class="rounded border-slate-300 accent-blue-600" />
+                {{ cat }}
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      </form>
+    </aside>
+
+    <!-- Results -->
+    <section>
+      <div id="chart-container"
+           class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        {% include "partials/skills_chart.html" %}
+      </div>
+
+      <!-- Overlap: AI Engineer vs Data Analyst. Role-independent; shown only on "Both". -->
+      <div id="overlap-section"
+           class="mt-6 {% if active_role != 'both' %}hidden{% endif %}">
+        <h2 class="mb-3 text-lg font-bold">Skill Overlap</h2>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div class="rounded-xl border border-blue-200 bg-blue-50 p-4">
+            <p class="text-2xl font-extrabold text-blue-700">{{ overlap.only_ai|length }}</p>
+            <p class="text-sm font-medium text-blue-900">AI Engineer only</p>
+            <p class="mt-2 text-xs text-blue-800/70">{{ overlap.only_ai[:8]|join(", ") }}</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <p class="text-2xl font-extrabold text-slate-700">{{ overlap.shared|length }}</p>
+            <p class="text-sm font-medium text-slate-900">Shared</p>
+            <p class="mt-2 text-xs text-slate-600">{{ overlap.shared[:8]|join(", ") }}</p>
+          </div>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <p class="text-2xl font-extrabold text-emerald-700">{{ overlap.only_da|length }}</p>
+            <p class="text-sm font-medium text-emerald-900">Data Analyst only</p>
+            <p class="mt-2 text-xs text-emerald-800/70">{{ overlap.only_da[:8]|join(", ") }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}

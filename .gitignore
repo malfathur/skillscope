@@ -2,6 +2,7 @@
 !README.md
 !CHANGELOG.md
 !.github/**/*.md
+!docs/**/*.md
 
 .claude/
 .env

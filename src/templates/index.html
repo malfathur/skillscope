@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}SkillScope — Malaysia job-market skills intelligence{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-6xl px-4 pt-12 pb-6 text-center">
+  <h1 class="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">
+    What skills does the Malaysian
+    <span class="bg-gradient-to-r from-blue-600 to-emerald-500 bg-clip-text text-transparent">AI &amp; data</span>
+    market actually want?
+  </h1>
+  <p class="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
+    Scraped from live JobStreet MY listings, extracted against a 157-skill taxonomy.
+    Explore demand, or measure your own gap.
+  </p>
+</section>
+
+<!-- Split hero -->
+<section class="mx-auto grid max-w-6xl gap-5 px-4 py-6 md:grid-cols-2">
+  <a href="/skills"
+     class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <div class="absolute inset-x-0 top-0 h-1 bg-blue-600"></div>
+    <p class="text-sm font-semibold uppercase tracking-wide text-blue-600">Market view</p>
+    <h2 class="mt-2 text-2xl font-bold">Explore Market Demand →</h2>
+    <p class="mt-2 text-slate-600">
+      Ranked skills by role, category filters, and AI-Engineer-vs-Data-Analyst overlap.
+    </p>
+  </a>
+
+  <a href="/gap"
+     class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <div class="absolute inset-x-0 top-0 h-1 bg-emerald-500"></div>
+    <p class="text-sm font-semibold uppercase tracking-wide text-emerald-600">Personal view</p>
+    <h2 class="mt-2 text-2xl font-bold">Analyze Your Gap →</h2>
+    <p class="mt-2 text-slate-600">
+      Tick the skills you have; see your match score, strengths, and highest-impact gaps.
+    </p>
+  </a>
+</section>
+
+<!-- Stats strip -->
+<section class="mx-auto max-w-6xl px-4 py-6">
+  <dl class="grid grid-cols-3 gap-4 rounded-2xl border border-slate-200 bg-white p-6 text-center">
+    <div>
+      <dt class="text-sm text-slate-500">Listings analyzed</dt>
+      <dd class="mt-1 text-3xl font-extrabold tabular-nums">{{ stats.listings }}</dd>
+    </div>
+    <div class="border-x border-slate-100">
+      <dt class="text-sm text-slate-500">Skills tracked</dt>
+      <dd class="mt-1 text-3xl font-extrabold tabular-nums">{{ stats.skills_tracked }}</dd>
+    </div>
+    <div>
+      <dt class="text-sm text-slate-500">Last scraped</dt>
+      <dd class="mt-1 text-3xl font-extrabold">{{ stats.last_scraped }}</dd>
+    </div>
+  </dl>
+</section>
+
+<!-- Top-5 preview per role -->
+<section class="mx-auto max-w-6xl px-4 py-6 pb-16">
+  <div class="grid gap-5 md:grid-cols-2">
+    {% set roles = [
+      ("AI Engineer", "ai_engineer", "blue"),
+      ("Data Analyst", "data_analyst", "emerald")
+    ] %}
+    {% for label, key, colour in roles %}
+    <div class="rounded-2xl border border-slate-200 bg-white p-6">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="font-bold">Top skills · {{ label }}</h3>
+        <span class="inline-block h-2.5 w-2.5 rounded-full bg-{{ colour }}-500"></span>
+      </div>
+      <ol class="space-y-3">
+        {% for s in top_skills[key] %}
+        <li>
+          <div class="mb-1 flex items-baseline justify-between text-sm">
+            <span class="font-medium">{{ loop.index }}. {{ s.skill }}</span>
+            <span class="tabular-nums text-slate-500">{{ s.pct }}%</span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div class="h-full rounded-full bg-{{ colour }}-500" style="width: {{ s.pct }}%"></div>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      <a href="/skills" class="mt-4 inline-block text-sm font-semibold text-{{ colour }}-600 hover:underline">
+        See full ranking →
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Gap Analyzer · SkillScope{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-6xl px-4 py-10">
+
+  <header class="max-w-2xl">
+    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Skill Gap Analyzer</h1>
+    <p class="mt-3 text-slate-600">
+      Select the skills you already have. SkillScope scores you against live
+      JobStreet&nbsp;MY demand for <span class="font-semibold text-blue-700">AI Engineer</span>
+      and <span class="font-semibold text-emerald-700">Data Analyst</span> roles, then
+      shows your strengths, critical gaps, and quick wins.
+    </p>
+  </header>
+
+  <form
+    hx-post="/api/gap"
+    hx-target="#gap-results"
+    hx-swap="innerHTML"
+    hx-indicator="#gap-spinner"
+    hx-disabled-elt="#analyze-btn"
+    class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+
+    <!-- Skill picker -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-lg font-bold">Your skills</h2>
+        <span class="text-sm text-slate-500">
+          <span id="picked-count" data-count>0</span> of {{ skill_count }} selected
+        </span>
+      </div>
+
+      <div class="space-y-6">
+        {% for category, skills in grouped_skills.items() %}
+        <fieldset>
+          <legend class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            {{ category }}
+          </legend>
+          <div class="flex flex-wrap gap-2">
+            {% for skill in skills %}
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" name="skills" value="{{ skill }}"
+                     class="peer sr-only" onchange="updatePicked()">
+              <span class="inline-block rounded-full border border-slate-300 px-3 py-1 text-sm
+                           text-slate-700 transition
+                           hover:border-slate-400
+                           peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white">
+                {{ skill }}
+              </span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Action rail -->
+    <aside class="lg:sticky lg:top-20 lg:self-start">
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <button id="analyze-btn" type="submit"
+                class="w-full rounded-xl bg-slate-900 px-4 py-3 font-semibold text-white
+                       transition hover:bg-slate-700 disabled:opacity-60">
+          <span class="inline-flex items-center justify-center gap-2">
+            Analyze My Gap
+            <svg id="gap-spinner" class="htmx-indicator h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor"
+                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+          </span>
+        </button>
+        <button type="reset" onclick="resetGap()"
+                class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium
+                       text-slate-600 transition hover:bg-slate-50">
+          Reset
+        </button>
+        <p class="mt-3 text-center text-xs text-slate-400">
+          Nothing is stored — analysis runs on submit only.
+        </p>
+      </div>
+    </aside>
+  </form>
+
+  <!-- Results (HTMX target) -->
+  <div id="gap-results" class="mt-10">
+    <div class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400">
+      Pick a few skills and hit <span class="font-medium text-slate-500">Analyze My Gap</span>.
+    </div>
+  </div>
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function updatePicked() {
+    const n = document.querySelectorAll('input[name="skills"]:checked').length;
+    const el = document.querySelector('[data-count]');
+    if (el) el.textContent = n;
+  }
+  function resetGap() {
+    document.querySelectorAll('input[name="skills"]:checked').forEach(c => c.checked = false);
+    updatePicked();
+    document.getElementById('gap-results').innerHTML = '';
+  }
+</script>
+{% endblock %}

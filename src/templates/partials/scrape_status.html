@@ -1,0 +1,23 @@
+{# Scrape status badge. Self-polls every 3s while running, then stops. #}
+{% if scrape.status == "running" %}
+  <div hx-get="/api/scrape/status"
+       hx-trigger="every 3s"
+       hx-target="#scrape-status"
+       hx-swap="innerHTML"
+       class="flex items-center gap-3 rounded-lg bg-amber-50 px-4 py-3 text-sm">
+    <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-amber-500"></span>
+    <span class="font-semibold text-amber-800">Scraping “{{ scrape.role }}”…</span>
+    <span class="text-amber-600">{{ scrape.count }} listings so far</span>
+  </div>
+{% elif scrape.status == "done" %}
+  <div class="flex items-center gap-3 rounded-lg bg-emerald-50 px-4 py-3 text-sm">
+    <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+    <span class="font-semibold text-emerald-800">Done</span>
+    <span class="text-emerald-600">{{ scrape.count }} listings scraped for “{{ scrape.role }}”</span>
+  </div>
+{% else %}
+  <div class="flex items-center gap-3 rounded-lg bg-slate-50 px-4 py-3 text-sm">
+    <span class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
+    <span class="text-slate-500">Idle — no scrape running.</span>
+  </div>
+{% endif %}

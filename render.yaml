@@ -1,0 +1,18 @@
+# Render deployment — SkillScope v2 (FastAPI + Playwright)
+# Streamlit Cloud can't run Playwright; Render can (Chromium installed in build).
+services:
+  - type: web
+    name: skillscope
+    runtime: python
+    plan: free
+    buildCommand: "pip install -e . && playwright install --with-deps chromium"
+    startCommand: "uvicorn src.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: TURSO_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: ADMIN_SECRET
+        sync: false
+      - key: PYTHON_VERSION
+        value: "3.11"
